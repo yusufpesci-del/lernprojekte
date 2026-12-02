@@ -43,7 +43,7 @@ Das Ding ist über zweitausend Zeilen lang. **Nicht scrollen — suchen:**
 | [Bibliotheken benutzen (Woche 4)](#bibliotheken-benutzen-woche-4) | `import`, `pip`, `sys.argv`, `requests`, eigene Module |
 | [Unit Tests (Woche 5)](#unit-tests-woche-5) | `assert`, `pytest`, `pytest.raises` |
 | [Dateien lesen und schreiben (Woche 6)](#dateien-lesen-und-schreiben-woche-6) | `open`, `with`, `.rstrip`, CSV, `lambda`, PIL |
-| [Reguläre Ausdrücke (Woche 7)](#reguläre-ausdrücke-woche-7) | `re.search`, Muster, Rohstrings |
+| [Reguläre Ausdrücke (Woche 7)](#reguläre-ausdrücke-woche-7) | `re.search`, Muster, Anker, Zeichenklassen, Flags |
 
 **Werkzeuge**
 
@@ -2268,7 +2268,7 @@ gilt dann wie `.jpg`.
 
 ## Reguläre Ausdrücke (Woche 7)
 
-*(Erstes Viertel der Lektion. Der Rest folgt.)*
+*(Knapp die Hälfte der Lektion. Der Rest folgt.)*
 
 Ein **regulärer Ausdruck** beschreibt eine **Form**, nicht einen Inhalt.
 Statt zu prüfen, ob ein Text dieses oder jenes enthält, sagt man: *so muss
@@ -2348,6 +2348,102 @@ die denselben Backslash auslegen wollen, wären eine zu viel.
 **Die Regel, die alles Nachdenken spart: jedes Muster bekommt ein `r`
 davor.** Immer, auch wenn gar kein Backslash drinsteht. Es schadet nie, und
 man vergisst es dann auch nie.
+
+### Anker — `^` und `$`
+
+`re.search` sucht **irgendwo** im Text. Das reicht zum Prüfen nicht:
+
+```python
+re.search(r".+@.+\.edu", "blabla malan@harvard.edu blabla")   # Treffer!
+```
+
+Die Adresse steckt ja drin. Nur ist die Eingabe trotzdem Unsinn. Mit Ankern
+wird daraus *„so sieht die **ganze** Eingabe aus"*:
+
+| | |
+|---|---|
+| `^` | **Anfang** der Zeichenkette |
+| `$` | **Ende** der Zeichenkette |
+
+```python
+re.search(r"^.+@.+\.edu$", email)
+```
+
+Jetzt muss das Muster von vorn bis hinten passen, sonst kein Treffer.
+
+### Zeichenklassen — `[ ]`
+
+In eckigen Klammern steht, **welche** Zeichen an dieser Stelle erlaubt sind.
+Die Klammer steht für **genau ein** Zeichen daraus.
+
+| | |
+|---|---|
+| `[abc]` | a, b oder c |
+| `[a-z]` | ein Kleinbuchstabe |
+| `[a-zA-Z0-9_]` | Buchstabe, Ziffer oder Unterstrich |
+| `[^@]` | **alles außer** `@` |
+
+Die Treppe aus der Vorlesung, Fassung für Fassung enger:
+
+```python
+r"^.+@.+\.edu$"                            # irgendwas@irgendwas.edu
+r"^[^@]+@[^@]+\.edu$"                      # kein zweites @ erlaubt
+r"^[a-zA-Z0-9_]+@[a-zA-Z0-9_]+\.edu$"      # nur Buchstaben, Ziffern, _
+r"^\w+@\w+\.edu$"                          # dasselbe, kürzer
+```
+
+Jede Zeile wirft eine Sorte Unsinn mehr raus. Bei `.+@.+` käme
+`malan@@@harvard.edu` noch durch — bei `[^@]+@[^@]+` nicht mehr.
+
+> **Stolperstein.** Das `^` hat **zwei** Bedeutungen, je nachdem wo es steht:
+>
+> | | |
+> |---|---|
+> | `^abc` | am Anfang des Musters: **Zeilenanfang** |
+> | `[^abc]` | als **erstes Zeichen in der Klammer**: **nicht** diese Zeichen |
+>
+> `[^@]` heißt „alles außer @", nicht „Anfang oder @".
+
+### Kurzschreibweisen
+
+| | |
+|---|---|
+| `\w` | ein *word*-Zeichen: Buchstabe, Ziffer, Unterstrich. Dasselbe wie `[a-zA-Z0-9_]` |
+| `\d` | eine Ziffer, `[0-9]` |
+| `\s` | ein Leerzeichen, Tabulator oder Zeilenumbruch |
+| `\W` `\D` `\S` | **groß** = das Gegenteil. `\D` ist „keine Ziffer" |
+
+Die Großschreibung kehrt also um — eine zweite Art zu verneinen, neben
+`[^...]`.
+
+> **Stolperstein.** `\w` enthält **keinen Punkt und keinen Bindestrich.**
+> `^\w+@\w+\.edu$` lehnt deshalb `john.doe@harvard.edu` ab, obwohl die
+> Adresse gültig ist. Ein Muster ist immer nur so gut wie die Fälle, an die
+> man gedacht hat.
+
+### Flags — Schalter hinter dem Muster
+
+```python
+re.search(r"^\w+@\w+\.edu$", email, re.IGNORECASE)
+```
+
+Ein dritter Parameter, der die Spielregeln ändert:
+
+| | |
+|---|---|
+| `re.IGNORECASE` | Groß- und Kleinschreibung egal. `MALAN@HARVARD.EDU` gilt dann |
+| `re.MULTILINE` | `^` und `$` gelten pro **Zeile**, nicht nur für den ganzen Text |
+| `re.DOTALL` | `.` trifft auch den Zeilenumbruch, den es sonst auslässt |
+
+`re.IGNORECASE` ist der, den man fast immer braucht — Mailadressen, Namen,
+Dateiendungen sind selten in einer festen Schreibweise.
+
+**Der Unterschied zu `[a-zA-Z]`:** die Zeichenklasse schreibt beides in
+jedes einzelne Muster, der Flag gilt für das ganze. Kürzer und man vergisst
+keine Stelle.
+
+*(Als Nächstes im Video: `re.fullmatch` — das macht die Anker `^` und `$`
+überflüssig, weil es von vornherein die ganze Eingabe vergleicht.)*
 
 ---
 
@@ -2665,7 +2761,7 @@ bei Motivationstiefs unbezahlbar.
 
 ## Noch offen
 
-- Woche 7 ab Minute 29 von 2:05, dann Problem Set 7
+- Woche 7 ab Minute 59:47 von 2:05 (`re.fullmatch`, Capture Groups), dann Problem Set 7
 
 **Woche 5 ist angeschaut** — `assert`, `pytest`, Testfunktionen,
 `pytest.raises`, Standardwerte, Packages.

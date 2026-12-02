@@ -992,3 +992,60 @@
   vergisst es dann auch nie
 - Naechstes Mal: Video ab 29:15. Da kommen die Anker ^ und $ - die
   Untertitel haben es schon angedeutet
+## 02.12.2026
+- Nach zweieinhalb Wochen Pause wieder angefangen. Video Woche 7 von
+  29:15 auf 59:47 von 2:05 gebracht. Der Wiedereinstieg hat geklappt -
+  erst den eigenen Stand nochmal durchgelesen, dann weiter, nicht gleich
+  ins Problem Set
+- ANKER ^ und $. re.search sucht irgendwo im Text, und das reicht zum
+  Pruefen nicht: ".+@.+\.edu" greift auch bei "blabla malan@harvard.edu
+  blabla". Mit ^ am Anfang und $ am Ende heisst das Muster "so sieht die
+  GANZE Eingabe aus"
+- Zeichenklassen in eckigen Klammern. Die Klammer steht fuer GENAU EIN
+  Zeichen daraus. [a-z] ein Kleinbuchstabe, [^@] alles ausser @
+- Die Treppe in validate.py, Fassung fuer Fassung enger. Alle
+  auskommentiert stehengelassen wie in Woche 6:
+    ^.+@.+\.edu$                         irgendwas@irgendwas.edu
+    ^[^@]+@[^@]+\.edu$                   kein zweites @ mehr erlaubt
+    ^[a-zA-Z0-9_]+@[a-zA-Z0-9_]+\.edu$   nur Buchstaben, Ziffern, _
+    ^\w+@\w+\.edu$                       dasselbe, kuerzer
+  Bei der ersten kam malan@@@harvard.edu noch durch, ab der zweiten nicht
+  mehr
+- STOLPERSTEIN: das ^ hat ZWEI Bedeutungen. Am Anfang des Musters heisst
+  es Zeilenanfang. Als erstes Zeichen IN der eckigen Klammer heisst es
+  "nicht diese Zeichen". [^@] ist also "alles ausser @"
+- Kurzschreibweisen: \w ist ein Buchstabe, eine Ziffer oder ein
+  Unterstrich - genau [a-zA-Z0-9_]. \d eine Ziffer, \s ein Leerzeichen.
+  Gross geschrieben ist es das Gegenteil: \D heisst "keine Ziffer"
+- Und \w enthaelt KEINEN Punkt. ^\w+@\w+\.edu$ lehnt deshalb
+  john.doe@harvard.edu ab, obwohl die Adresse gueltig ist. Ein Muster ist
+  immer nur so gut wie die Faelle, an die man gedacht hat
+- FLAGS sind ein dritter Parameter hinter dem Muster, der die Spielregeln
+  aendert. re.IGNORECASE macht Gross- und Kleinschreibung egal. Der
+  Unterschied zu [a-zA-Z]: die Zeichenklasse muss man an jede Stelle
+  schreiben, der Flag gilt fuer das ganze Muster
+- FEHLER DES TAGES, und wieder keiner im Code: MALAN@HARVARD:EDU kam als
+  Invalid raus, bei David Valid. Ich hatte einen DOPPELPUNKT statt eines
+  Punkts getippt - auf der deutschen Tastatur liegt der auf Umschalt +
+  Punkt, und ich hatte fuer die Grossbuchstaben die Umschalttaste noch
+  gehalten
+- Damit ist es das fuenfte Mal in diesem Kurs, dass das Programm recht
+  hatte und die EINGABE falsch war: regualar.csv, ..\students.py,
+  costume1.gif, malan@harvard?edu und jetzt das. Regel: wenn etwas nicht
+  tut was ich erwarte, erst anschauen was wirklich angekommen ist, dann
+  im Code suchen
+- Nebenbei zwei VS-Code-Sachen geklaert: ein Reiter aus einer alten
+  Sitzung zeigte "file was not found" - das war nur eine
+  wiederhergestellte Datei aus Downloads, die es nicht mehr gibt.
+  Und der Restricted Mode verschwindet, sobald man den eigenen Ordner
+  oeffnet und ihm vertraut
+- cls bzw. Strg+L zeichnet das Terminal neu, wenn die Schreibmarke bei
+  langen Pfaden verrutscht
+- Versucht, den PowerShell-Prompt dauerhaft zu kuerzen. Ging nicht:
+  Windows verbietet PowerShell standardmaessig das Ausfuehren von
+  Skripten, und das Profil IST ein Skript. PSSecurityException bei jedem
+  Start. Wieder entfernt. Set-ExecutionPolicy -Scope CurrentUser
+  RemoteSigned waere die Loesung - brauche ich spaeter sowieso fuer
+  virtuelle Umgebungen, aber nicht wegen Kosmetik
+- Naechstes Mal: Video ab 59:47. Da kommt re.fullmatch (macht ^ und $
+  ueberfluessig) und dann die Capture Groups

@@ -20,13 +20,13 @@ kleine Programme, Notizen.
 ## Stand
 
 **CS50P Woche 0 bis 6 durch, Problem Set 0 bis 6 vollständig gelöst.**
-Sieben komplette Problem Sets. Woche 7 (Regular Expressions) angefangen.
+Sieben komplette Problem Sets. Woche 7 (Reguläre Ausdrücke): Vorlesung durch, Problem Set 7 steht an.
 
 Gelernt bisher: Variablen und Datentypen, Bedingungen, Schleifen, Listen,
 Dictionaries, Funktionen, Fehler abfangen mit `try`/`except`,
 fremde Bibliotheken einbinden (`import`, `pip`), Dienste im Netz abfragen,
 eigene Module, Unit Tests mit `pytest`, Dateien lesen und schreiben,
-CSV-Tabellen verarbeiten, Bilder mit PIL, Fehlermeldungen lesen, Git.
+CSV-Tabellen verarbeiten, Bilder mit PIL, reguläre Ausdrücke, Fehlermeldungen lesen, Git.
 
 Ab Problem Set 3 heißen die Variablen **englisch**. Das Ziel ist der
 US-Arbeitsmarkt, die Dokumentation ist englisch — und zwei Sprachen in
@@ -34,7 +34,7 @@ einer Datei zu mischen wird nur unübersichtlich.
 
 ## Wohin das führt
 
-1. **CS50P fertig** — bis Mitte Dezember
+1. **CS50P fertig**
 2. **Ein Werkzeug zur Sprinklerauslegung nach FM-Regelwerk** — das
    eigentliche Projekt. Führt den Fachplaner per Ja/Nein-Fragen von der
    Einstufung bis zur Auslegung. CS50P machen jedes Jahr zehntausende;

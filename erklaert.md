@@ -12,6 +12,7 @@ Mein eigener Code, kommentiert zum Nachlesen:
 | **Teil 6** | Problem Set 5 — Tests für meine alten Programme |
 | **Teil 7** | Woche 6 — Mitschrieb aus der Vorlesung (Dateien) |
 | **Teil 8** | Problem Set 6 — lines, pizza, scourgify, shirt |
+| **Teil 9** | Woche 7 — Mitschrieb aus der Vorlesung (Reguläre Ausdrücke) |
 
 **Achtung:** So dicht kommentiert man echten Code **nicht**. Das hier ist
 Lernmaterial. In den richtigen `.py`-Dateien erklären Kommentare nur das
@@ -2947,3 +2948,196 @@ alten Aufgabe. Siebtes Mal dieses Muster, aber zum ersten Mal mit einer
 richtigen und einer falschen Entscheidung im selben Schritt. Die Frage
 bleibt dieselbe: **brauche ich das hier, oder habe ich es nur zuletzt
 benutzt?**
+
+
+---
+
+# Teil 9 — Woche 7, Mitschrieb (Reguläre Ausdrücke)
+
+Drei Dateien. Wie in Woche 6 steht in zweien die ganze Entwicklung
+untereinander, vom Dümmsten zum Brauchbaren. Und wieder gilt: Malan baut
+erst die Fassung mit dem Problem, dann das Werkzeug.
+
+Die Wand dieser Woche: **Text mit `if`, `split` und `endswith` zu prüfen
+ist umständlich und bricht bei jeder neuen Schreibweise.**
+
+---
+
+## validate.py — eine E-Mail-Adresse prüfen
+
+```python
+import re
+
+email = input("What's your email? ").strip()
+
+# if re.search(r"^.+@.+\.edu$", email):
+# if re.search(r"^[^@]+@[^@]+\.edu$", email):
+# if re.search(r"^[a-zA-Z0-9_]+@[a-zA-Z0-9_]+\.edu$", email):
+# if re.search(r"^\w+@\w+\.edu$", email):
+#if re.search(r"^\w+@\w+\.edu$", email, re.IGNORECASE):
+
+if re.search(r"^\w+@(\w+\.)?\w+\.edu$", email, re.IGNORECASE):
+    print("Valid")
+else:
+    print("Invalid")
+```
+
+Jede auskommentierte Zeile ist eine Stufe, und jede Stufe ist die Antwort
+auf **eine** Sorte falscher Eingabe:
+
+| Muster | wirft raus |
+|---|---|
+| `^.+@.+\.edu$` | Adressen ohne `@` oder ohne `.edu` am Ende |
+| `^[^@]+@[^@]+\.edu$` | `malan@@@harvard.edu` — kein zweites `@` |
+| `^[a-zA-Z0-9_]+@…` | Leerzeichen, Sonderzeichen |
+| `^\w+@\w+\.edu$` | dasselbe, nur kürzer geschrieben |
+| `, re.IGNORECASE` | gar nichts. Es lässt **mehr** durch: `MALAN@HARVARD.EDU` |
+| `(\w+\.)?` | gar nichts. Es lässt **mehr** durch: `cs50.harvard.edu` |
+
+Die letzten beiden gehen in die andere Richtung. Ein Muster kann zu streng
+sein, nicht nur zu locker. `^\w+@\w+\.edu$` lehnte `cs50.harvard.edu` ab,
+obwohl die Adresse echt ist.
+
+**Das `(\w+\.)?` zerlegt:**
+
+| Teil | heißt |
+|---|---|
+| `\w+` | ein oder mehr Wortzeichen (`cs50`) |
+| `\.` | ein echter Punkt |
+| `( … )` | das beides zusammen als **eine Einheit** |
+| `?` | die ganze Einheit darf fehlen |
+
+Das `?` bezieht sich auf das, was **direkt davor** steht. Ohne Klammer wäre
+es nur das `\.`. Dafür sind die Klammern da.
+
+> **Grenze.** `a.b.harvard.edu` fällt durch,
+> weil `?` nur **eine** Subdomain erlaubt. Mit `*` statt `?` gingen
+> beliebig viele.
+
+Die Eingabe ist übrigens wieder der häufigste Fehler gewesen: `MALAN@HARVARD:EDU`
+mit Doppelpunkt statt Punkt gibt zu Recht `Invalid`. Das Programm hatte recht.
+
+---
+
+## format.py — aus „Malan, David" wird „David Malan"
+
+```python
+import re
+
+name = input("What's your name? ").strip()
+# if "," in name:
+#     last, first = name.split(", ")
+#     name = f"{first} {last}"
+# print(f"hello, {name}")
+if matches := re.search(r"^(.+), *(.+)$", name):
+    # last, first = matches.groups()
+    #name = f"{first} {last}"
+    name = matches.group(2) + " " + matches.group(1)
+print(f"hello, {name}")
+```
+
+**Die Wand (auskommentiert).** `split(", ")` ist festgenagelt auf genau
+**Komma plus ein Leerzeichen**. `Malan,David` stürzt ab, weil `split` dann
+nur ein Stück liefert und das Entpacken in zwei Variablen scheitert.
+
+**Die Tür:**
+
+```python
+r"^(.+), *(.+)$"
+```
+
+| Teil | heißt |
+|---|---|
+| `^` … `$` | der ganze Text |
+| `(.+)` | Gruppe 1: beliebig viele Zeichen — der Nachname |
+| `, *` | ein Komma, dann **null oder mehr** Leerzeichen |
+| `(.+)` | Gruppe 2: der Rest — der Vorname |
+
+Das `*` nach dem Leerzeichen ist der Unterschied zu `split(", ")`. Damit
+gehen `Malan, David`, `Malan,David` und `Malan,   David`.
+
+**Warum `group(2) + " " + group(1)`?** Die Klammern werden **von links
+nach rechts ab 1** durchgezählt. Gruppe 1 ist der Nachname, Gruppe 2 der
+Vorname. Und weil wir sie vertauscht ausgeben, steht die 2 vorn.
+
+Die auskommentierte Variante `last, first = matches.groups()` tut dasselbe:
+`groups()` liefert **alle** Gruppen als Tupel, und man entpackt sie in zwei
+Namen. Lesbarer, weil `first` und `last` etwas sagen und `group(2)` nicht.
+
+**Das `:=`.** `if matches := re.search(…):` weist `matches` zu **und** prüft
+es im selben Schritt. Ohne den Walross-Operator wären es zwei Zeilen:
+
+```python
+matches = re.search(r"^(.+), *(.+)$", name)
+if matches:
+```
+
+**Warum das `if` nötig ist.** Bei `David Malan` (kein Komma) gibt `re.search`
+`None` zurück, und `None.group(1)` würde abstürzen. Im `if` kommt man nur
+hinein, wenn es einen Treffer gab. Ohne Treffer bleibt `name` unverändert,
+und es gibt `hello, David Malan` aus.
+
+---
+
+## twitter.py — den Benutzernamen aus einer URL holen
+
+```python
+# url = input("URL: ").strip()
+#
+# # username = url.replace("https://twitter.com/", "")
+#
+# username = url.removeprefix("https://twitter.com/")
+# print(f"Username: {username}")
+#-------------------------------------------------------
+import re
+
+url = input("URL: ").strip()
+
+# username = re.sub(r"^(https?://)?(www\.)?twitter\.com/", "", url)
+# print(f"Username: {username}")
+
+if matches := re.search(r"^https?://(?:www\.)?twitter\.com/(.+)$", url, re.IGNORECASE):
+    print(f"Username:", matches.group(1))
+```
+
+Vier Wege, derselbe Name, und jeder löst das Problem des vorigen:
+
+| | Problem |
+|---|---|
+| `replace("https://twitter.com/", "")` | ersetzt überall im Text, nicht nur am Anfang |
+| `removeprefix("https://twitter.com/")` | nur **eine** feste Schreibweise. `http://`, `www.` oder ohne `https://` bleiben einfach stehen |
+| `re.sub(r"^(https?://)?(www\.)?twitter\.com/", "", url)` | erlaubt Varianten, **ersetzt** aber nur. Bei einer URL, die gar nicht von Twitter kommt, bleibt sie unverändert und wird trotzdem als „Username" ausgegeben |
+| `re.search(… (.+)$ …)` | prüft **und** holt. Ohne Treffer gibt es keine Ausgabe |
+
+**Das `?:` in `(?:www\.)?`.** Die Klammer wird gebraucht, damit das `?`
+auf das ganze `www.` wirkt. Gemerkt werden soll sie nicht. Ohne `?:` wäre
+`www.` die Gruppe 1 und der Name die Gruppe 2, und `group(1)` gäbe
+„www." aus. Mit `?:` bleibt der Name `group(1)`.
+
+**Das `https?`.** Das `?` bezieht sich auf das `s`: `http` und `https`
+gehen beide.
+
+> **Lücke in meiner Fassung.** `(.+)$` nimmt **alles** bis zum Ende mit.
+> `https://twitter.com/davidjmalan/status/123` ergäbe als „Username"
+> `davidjmalan/status/123`. Besser wäre `([a-z0-9_]+)`: nur Buchstaben, Ziffern
+> und Unterstrich, und dann hört der Treffer an einem `/` auf.
+
+---
+
+## Was Woche 7 im Ganzen war
+
+| | |
+|---|---|
+| **Prüfen** | `re.search` als Ja/Nein: passt der Text auf die Form? |
+| **Herausholen** | dasselbe `re.search`, aber mit `( )` und `.group()` |
+| **Ersetzen** | `re.sub(muster, ersatz, text)` |
+| **Wie oft** | `+` eins oder mehr, `*` null oder mehr, `?` null oder eins |
+| **Gruppieren** | `( )` fasst zusammen **und** merkt sich. `(?: )` fasst nur zusammen |
+
+Und der Gedanke, der über Python hinausgeht:
+
+**Ein Muster wächst an seinen Fehlern.** Niemand schreibt
+`^\w+@(\w+\.)?\w+\.edu$` auf einmal hin. Man fängt mit `.+@.+` an, findet
+eine Eingabe, die durchkommt und nicht durchkommen sollte (oder umgekehrt),
+und verschärft oder lockert eine Stelle. Jede Zeile im Mitschrieb oben ist
+die Antwort auf **eine** konkrete Eingabe.

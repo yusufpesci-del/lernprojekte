@@ -1049,3 +1049,11 @@
   virtuelle Umgebungen, aber nicht wegen Kosmetik
 - Naechstes Mal: Video ab 59:47. Da kommt re.fullmatch (macht ^ und $
   ueberfluessig) und dann die Capture Groups
+## 18.12.2026
+- CS50P Woche 7 (Regulaere Ausdruecke), Video fertig angeschaut
+- validate.py: optionale Subdomain mit (\w+\.)? ergaenzt
+- format.py: re.search mit Gruppen, group(1)/group(2), Walross-Operator :=
+- twitter.py: replace -> removeprefix -> re.sub -> re.search mit (?:www\.)?
+- Gelernt: Quantifizierer ? * + {m,n}, Gruppen ( ), (?: ) ohne Merken, | als Oder,
+  re.sub, re.match und re.fullmatch (ganzer Text)
+- Naechstes Mal: Problem Set 7 (re.split und re.findall kommen dort vor)

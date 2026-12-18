@@ -43,7 +43,7 @@ Das Ding ist über zweitausend Zeilen lang. **Nicht scrollen — suchen:**
 | [Bibliotheken benutzen (Woche 4)](#bibliotheken-benutzen-woche-4) | `import`, `pip`, `sys.argv`, `requests`, eigene Module |
 | [Unit Tests (Woche 5)](#unit-tests-woche-5) | `assert`, `pytest`, `pytest.raises` |
 | [Dateien lesen und schreiben (Woche 6)](#dateien-lesen-und-schreiben-woche-6) | `open`, `with`, `.rstrip`, CSV, `lambda`, PIL |
-| [Reguläre Ausdrücke (Woche 7)](#reguläre-ausdrücke-woche-7) | `re.search`, Muster, Anker, Zeichenklassen, Flags |
+| [Reguläre Ausdrücke (Woche 7)](#reguläre-ausdrücke-woche-7) | `re.search`, Anker, Klassen, Flags, Gruppen, `:=`, `re.sub`, `fullmatch` |
 
 **Werkzeuge**
 
@@ -2268,7 +2268,7 @@ gilt dann wie `.jpg`.
 
 ## Reguläre Ausdrücke (Woche 7)
 
-*(Knapp die Hälfte der Lektion. Der Rest folgt.)*
+*(Lektion komplett. `re.split` und `re.findall` kommen erst im Problem Set vor.)*
 
 Ein **regulärer Ausdruck** beschreibt eine **Form**, nicht einen Inhalt.
 Statt zu prüfen, ob ein Text dieses oder jenes enthält, sagt man: *so muss
@@ -2442,8 +2442,167 @@ Dateiendungen sind selten in einer festen Schreibweise.
 jedes einzelne Muster, der Flag gilt für das ganze. Kürzer und man vergisst
 keine Stelle.
 
-*(Als Nächstes im Video: `re.fullmatch` — das macht die Anker `^` und `$`
-überflüssig, weil es von vornherein die ganze Eingabe vergleicht.)*
+### Wie oft? — Quantifizierer
+
+Bisher kannte ich `+` (ein- oder mehrmals). Dazu kommen:
+
+| | |
+|---|---|
+| `*` | **0** oder mehr Mal |
+| `+` | **1** oder mehr Mal |
+| `?` | **0 oder 1** Mal — also: *darf da sein, muss aber nicht* |
+| `{m}` | genau `m` Mal |
+| `{m,n}` | zwischen `m` und `n` Mal |
+
+```python
+re.search(r"colou?r", "color")      # trifft, das u ist optional
+re.search(r"a{2}", "baaad").group() # "aa"
+```
+
+`*` und `+` sind **gierig**: sie nehmen so viel Text mit wie möglich. Ein `?`
+dahinter (`.+?`) macht sie genügsam. Gebraucht habe ich das noch nicht, aber
+die Problem-Set-Hinweise erwähnen es.
+
+### Gruppen `( )` — zusammenfassen und herausholen
+
+Runde Klammern machen aus einem Stück Muster **eine Einheit**. Zwei Nutzen:
+
+**1. Die Einheit wiederholen oder optional machen.** Die E-Mail-Prüfung
+akzeptiert so `harvard.edu` *und* `cs50.harvard.edu`:
+
+```python
+re.search(r"^\w+@(\w+\.)?\w+\.edu$", email, re.IGNORECASE)
+#                ^^^^^^^^ Subdomain-Teil, darf fehlen
+```
+
+> **Grenze.** Das `?` erlaubt **eine** Subdomain. `a.b.harvard.edu` fällt
+> durch. Wer beliebig viele will, nimmt `*` statt `?`.
+
+**2. Den Treffer in Stücke zerlegen.** Alles, was in `( )` steht, merkt sich
+Python und gibt es nachher heraus:
+
+```python
+if matches := re.search(r"^(.+), *(.+)$", name):
+    name = matches.group(2) + " " + matches.group(1)
+```
+
+| | |
+|---|---|
+| `matches.group(1)` | der Text der **ersten** Klammer. Gezählt wird ab **1** |
+| `matches.group(2)` | der Text der zweiten Klammer |
+| `matches.group(0)` | der ganze Treffer |
+| `matches.groups()` | alle Klammern als Tupel — `last, first = matches.groups()` |
+
+Aus `"Malan, David"` wird so `"David Malan"`. Das ist der eigentliche Sprung
+dieser Woche: **prüfen** war `re.search` als Ja/Nein. **Herausholen** ist
+dasselbe `re.search` — nur dass man das Ergebnis behält.
+
+> **Stolperstein.** `re.search` gibt bei keinem Treffer `None` zurück, und
+> `None.group(1)` stürzt ab. Deshalb **immer** erst prüfen, ob es einen
+> Treffer gab, und `.group()` nur im `if`-Zweig benutzen.
+
+Das ` *` nach dem Komma im Muster (`, *`) heißt „Komma, dann beliebig viele
+Leerzeichen, auch keins". So funktionieren `Malan, David`, `Malan,David` und
+`Malan,   David`.
+
+### Der Walross-Operator `:=`
+
+Zuweisen und prüfen in einem Zug:
+
+```python
+# zwei Zeilen
+matches = re.search(r"^(.+), *(.+)$", name)
+if matches:
+    ...
+
+# eine Zeile
+if matches := re.search(r"^(.+), *(.+)$", name):
+    ...
+```
+
+`:=` weist zu **und** liefert den Wert für das `if`. Danach lebt `matches`
+ganz normal weiter. Reine Abkürzung, nichts Neues.
+
+### Gruppen ohne Merken: `(?:...)`
+
+Manchmal braucht man eine Klammer nur zum **Zusammenfassen**, will sie aber
+nicht als Nummer haben. Mit `(?:...)` zählt sie nicht mit:
+
+```python
+re.search(r"^https?://(?:www\.)?twitter\.com/(.+)$", url, re.IGNORECASE)
+#                      ^^^^^^^^^ gruppiert, wird nicht gemerkt
+#                                              ^^^^ das ist group(1)
+```
+
+Ohne das `?:` wäre `www.` die Gruppe 1 und der Benutzername die Gruppe 2.
+Mit `(?:...)` bleibt der Benutzername `group(1)`.
+
+### Oder: `|`
+
+```python
+re.search(r"^\w+@\w+\.(com|edu|gov|net|org)$", email)
+```
+
+`|` heißt „oder", und die Klammer sagt, **wo** das Oder endet. Ohne Klammer
+würde es das ganze Muster zerschneiden.
+
+### Ersetzen: `re.sub`
+
+```python
+re.sub(r"^(https?://)?(www\.)?twitter\.com/", "", url)
+#       Muster                                 ersetzen durch   Text
+```
+
+Findet das Muster und ersetzt es. Hier durch den **leeren** String, also: weg
+damit. Übrig bleibt der Benutzername. Das ist der Ausweg aus dem Problem von
+`replace()` und `removeprefix()`, die nur **eine** feste Schreibweise
+kennen: das Muster erlaubt `http` oder `https`, mit oder ohne `www.`.
+
+### Ganzer Text oder nur ein Stück: `search`, `match`, `fullmatch`
+
+| | |
+|---|---|
+| `re.search` | irgendwo im Text |
+| `re.match` | am **Anfang** des Textes (wie ein eingebautes `^`) |
+| `re.fullmatch` | der **ganze** Text (wie `^` am Anfang und `$` am Ende) |
+
+```python
+re.fullmatch(r"\w+@\w+\.edu", email)   # dasselbe wie ^\w+@\w+\.edu$ mit search
+```
+
+Praktisch, weil man die Anker nicht mehr vergessen kann. Der Unterschied
+zeigt sich an `x malan@harvard.edu`: `search` ohne Anker findet die Adresse
+mitten im Text und sagt „Valid", `fullmatch` nicht.
+
+**Die Funktionen auf einen Blick:**
+
+| | gibt zurück |
+|---|---|
+| `re.search(muster, text)` | Treffer-Objekt oder `None` |
+| `re.match(muster, text)` | dasselbe, aber nur am Anfang |
+| `re.fullmatch(muster, text)` | dasselbe, aber der ganze Text |
+| `re.sub(muster, ersatz, text)` | der **neue** Text |
+| `re.split(muster, text)` | Liste der Stücke zwischen den Treffern *(Problem Set)* |
+| `re.findall(muster, text)` | Liste **aller** Treffer *(Problem Set)* |
+
+### Wie ein Muster wächst
+
+Immer dasselbe Vorgehen, auch in der Vorlesung: **mit der dümmsten Fassung
+anfangen**, ein Gegenbeispiel finden, die Fassung verschärfen.
+
+```
+.+@.+                       alles mit einem @ in der Mitte
+.+@.+\.edu                  und dann .edu
+^.+@.+\.edu$                am Anfang und am Ende festgenagelt
+^[^@]+@[^@]+\.edu$          kein zweites @
+^\w+@\w+\.edu$              nur Wortzeichen
+^\w+@\w+\.(com|edu|…)$      mehrere Endungen
+… , re.IGNORECASE           Groß/klein egal
+^\w+@(\w+\.)?\w+\.edu$      optionale Subdomain
+```
+
+Man startet nie beim fertigen Muster. Jede Zeile ist die Antwort auf einen
+konkreten Eingabefehler.
 
 ---
 
@@ -2761,7 +2920,7 @@ bei Motivationstiefs unbezahlbar.
 
 ## Noch offen
 
-- Woche 7 ab Minute 59:47 von 2:05 (`re.fullmatch`, Capture Groups), dann Problem Set 7
+- Woche 7: Video durch. Als Nächstes Problem Set 7 (`re.split`, `re.findall` kommen dort vor)
 
 **Woche 5 ist angeschaut** — `assert`, `pytest`, Testfunktionen,
 `pytest.raises`, Standardwerte, Packages.

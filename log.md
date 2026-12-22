@@ -1057,3 +1057,15 @@
 - Gelernt: Quantifizierer ? * + {m,n}, Gruppen ( ), (?: ) ohne Merken, | als Oder,
   re.sub, re.match und re.fullmatch (ganzer Text)
 - Naechstes Mal: Problem Set 7 (re.split und re.findall kommen dort vor)
+## 22.12.2026
+- CS50P Problem Set 7 angefangen, erste Aufgabe NUMB3RS (IPv4 pruefen)
+- Eigener erster Versuch: ^([0-9]{1,3}\.){3}[0-9]{1,3}$ - prueft nur die
+  Form. Laesst 999 und 001 noch durch
+- Das fertige Muster in numb3rs.py (mit 25[0-5] usw.) kam von der KI,
+  nicht von mir. Noch einmal selbst schreiben
+- ModuleNotFoundError: die Datei hiess numb3rs statt numb3rs.py. Ohne die
+  Endung findet import sie nicht
+- OFFEN: 1 failed, 1 passed. In test_numb3rs.py steht unter den Tests ein
+  zweites, absichtlich kaputtes validate. Es ueberschreibt das importierte,
+  also wird numb3rs.py gar nicht getestet
+- Naechstes Mal: NUMB3RS fertig machen, danach watch.py

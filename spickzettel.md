@@ -2604,6 +2604,47 @@ anfangen**, ein Gegenbeispiel finden, die Fassung verschärfen.
 Man startet nie beim fertigen Muster. Jede Zeile ist die Antwort auf einen
 konkreten Eingabefehler.
 
+### Form mit Regex, Werte mit Python
+
+Ein Muster sieht **Zeichen**, keine Zahlen. „Ein bis drei Ziffern" kann es
+gut, „höchstens 255" nur mit einem Riesenmuster. Deshalb teilen (aus NUMB3RS):
+
+```python
+if re.fullmatch(r"^([0-9]{1,3}\.){3}[0-9]{1,3}$", ip) is None:   # Form
+    return False
+
+for teil in ip.split("."):                                       # Werte
+    if int(teil) > 255:
+        return False
+    if teil.startswith("0") and len(teil) > 1:
+        return False
+return True
+```
+
+Die Reihenfolge zählt: Erst wenn die Form stimmt, ist `int(teil)` sicher.
+Bei `cat` ohne Formprüfung gäbe es einen `ValueError`.
+
+`return True` steht **hinter** der Schleife. In der Schleife wäre schon nach
+dem ersten Teil Schluss.
+
+> **Stolperstein: führende Nullen verschwinden.** `int("001")` ist `1`. Wer
+> die Nullen prüfen will, muss den **Text** anschauen, nicht die Zahl.
+
+> **Stolperstein: gleicher Name in der Testdatei.** Steht in `test_x.py` unter
+> dem `import` noch ein eigenes `def validate`, überschreibt es das importierte.
+> pytest testet dann die falsche Funktion.
+
+> **Stolperstein: Datei ohne `.py`.** `from numb3rs import validate` findet nur
+> `numb3rs.py`. Heißt die Datei bloß `numb3rs`, kommt `ModuleNotFoundError`.
+
+**Rot ist nicht gleich rot.** pytest stoppt in einer Testfunktion beim ersten
+falschen `assert`. Steht dort nach einer Änderung eine **spätere** Zeile als
+vorher, ist das Fortschritt.
+
+**Den Fehler an verschiedene Stellen legen.** `256.255.255.255` **und**
+`255.255.255.256`: Nur mit beiden fällt auf, wenn bloß die erste Zahl geprüft
+wird.
+
 ---
 
 ## Stil
@@ -2920,7 +2961,7 @@ bei Motivationstiefs unbezahlbar.
 
 ## Noch offen
 
-- Woche 7: Video durch. Als Nächstes Problem Set 7 (`re.split`, `re.findall` kommen dort vor)
+- Problem Set 7: NUMB3RS fertig, als Nächstes `watch.py` (`re.split`, `re.findall` fehlen noch)
 
 **Woche 5 ist angeschaut** — `assert`, `pytest`, Testfunktionen,
 `pytest.raises`, Standardwerte, Packages.

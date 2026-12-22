@@ -20,7 +20,7 @@ kleine Programme, Notizen.
 ## Stand
 
 **CS50P Woche 0 bis 6 durch, Problem Set 0 bis 6 vollständig gelöst.**
-Sieben komplette Problem Sets. Woche 7 (Reguläre Ausdrücke): Vorlesung durch, Problem Set 7 steht an.
+Sieben komplette Problem Sets. Woche 7 (Reguläre Ausdrücke): Vorlesung durch, Problem Set 7 läuft, NUMB3RS ist fertig.
 
 Gelernt bisher: Variablen und Datentypen, Bedingungen, Schleifen, Listen,
 Dictionaries, Funktionen, Fehler abfangen mit `try`/`except`,
@@ -34,9 +34,10 @@ einer Datei zu mischen wird nur unübersichtlich.
 
 ## Wohin das führt
 
-1. **CS50P fertig**
+1. **CS50P fertig** — geplant bis Anfang Mai 2027
 2. **Ein Werkzeug zur Sprinklerauslegung nach FM-Regelwerk** — das
-   eigentliche Projekt. Führt den Fachplaner per Ja/Nein-Fragen von der
+   eigentliche Projekt, die erste Fassung ist zugleich das
+   CS50P-Abschlussprojekt. Führt den Fachplaner per Ja/Nein-Fragen von der
    Einstufung bis zur Auslegung. CS50P machen jedes Jahr zehntausende;
    das hier gibt es einmal.
 3. **Im Browser benutzbar machen** — HTML, CSS, FastAPI, SQL

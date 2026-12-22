@@ -13,6 +13,7 @@ Mein eigener Code, kommentiert zum Nachlesen:
 | **Teil 7** | Woche 6 — Mitschrieb aus der Vorlesung (Dateien) |
 | **Teil 8** | Problem Set 6 — lines, pizza, scourgify, shirt |
 | **Teil 9** | Woche 7 — Mitschrieb aus der Vorlesung (Reguläre Ausdrücke) |
+| **Teil 10** | Problem Set 7 — bisher numb3rs |
 
 **Achtung:** So dicht kommentiert man echten Code **nicht**. Das hier ist
 Lernmaterial. In den richtigen `.py`-Dateien erklären Kommentare nur das
@@ -3141,3 +3142,88 @@ Und der Gedanke, der über Python hinausgeht:
 eine Eingabe, die durchkommt und nicht durchkommen sollte (oder umgekehrt),
 und verschärft oder lockert eine Stelle. Jede Zeile im Mitschrieb oben ist
 die Antwort auf **eine** konkrete Eingabe.
+
+---
+
+# Teil 10 — Problem Set 7 (Reguläre Ausdrücke)
+
+## numb3rs.py — ist das eine gültige IPv4-Adresse?
+
+Die Regel als Satz: *Vier Zahlen mit Punkten dazwischen, jede von 0 bis 255,
+keine mit einer Null vorne, außer sie ist selbst die 0.*
+
+```python
+def validate(ip):
+    if not isinstance(ip, str):
+        return False
+
+    pattern = r"^([0-9]{1,3}\.){3}[0-9]{1,3}$"
+    if re.fullmatch(pattern, ip) is None:
+        return False
+
+    for teil in ip.split("."):
+        if int(teil) > 255:
+            return False
+        if teil.startswith("0") and len(teil) > 1:
+            return False
+    return True
+```
+
+**Der Aufbau: drei Hürden, dann erst `True`.** Jede Hürde kann nur `False`
+sagen. Wer an allen vorbeikommt, ist gültig.
+
+**`isinstance(ip, str)`** fragt: Ist das überhaupt Text? Von `input` kommt
+immer Text, nötig wäre es hier also nicht.
+
+**Das Muster, Stück für Stück:**
+
+| Stück | heißt |
+|---|---|
+| `[0-9]{1,3}` | eine bis drei Ziffern |
+| `\.` | ein echter Punkt |
+| `( … ){3}` | das Ganze dreimal: `192.` `168.` `0.` |
+| `[0-9]{1,3}` | die vierte Zahl, ohne Punkt dahinter |
+
+`^` und `$` sind bei `fullmatch` überflüssig, schaden aber nicht.
+
+**Was das Muster nicht sieht:** `999.999.999.999` und `192.168.001.1` haben die
+richtige Form. Darum kommt danach die Schleife.
+
+**Die Schleife mit `"192.168.001.1"`:** `ip.split(".")` ergibt
+`["192", "168", "001", "1"]`.
+
+| `teil` | `int(teil) > 255` | Null vorne und länger als 1 | |
+|---|---|---|---|
+| `"192"` | nein | nein | weiter |
+| `"168"` | nein | nein | weiter |
+| `"001"` | nein, das ist `1` | **ja** | `return False` |
+
+Die `"1"` am Ende wird gar nicht mehr angeschaut: `return` beendet die ganze
+Funktion, nicht nur die Schleife.
+
+**Warum `and`:** `"0"` fängt mit Null an, ist aber nur ein Zeichen lang, also
+erlaubt. `"10"` ist länger als eins, fängt aber nicht mit Null an, also auch
+erlaubt. Erst beides zusammen ist verboten.
+
+## test_numb3rs.py
+
+```python
+def test_invalid_ipv4_addresses():
+    assert validate("256.255.255.255") == False
+    assert validate("192.168.001.1") == False
+    assert validate("192.168.1.1.1") == False
+    assert validate("192.168") == False
+    assert validate("192.168.1") == False
+    assert validate("255.255.255.256") == False
+```
+
+| Adresse | prüft |
+|---|---|
+| `256.255.255.255` | erste Zahl zu groß |
+| `192.168.001.1` | führende Nullen |
+| `192.168.1.1.1` | zu viele Teile |
+| `192.168` und `192.168.1` | zu wenige Teile |
+| `255.255.255.256` | **letzte** Zahl zu groß |
+
+Die letzte Zeile habe ich nachträglich ergänzt. Ohne sie blieben alle Tests
+grün, auch wenn `validate` nur die erste Zahl auf 255 prüfen würde.

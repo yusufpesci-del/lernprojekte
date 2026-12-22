@@ -10,8 +10,14 @@ def validate(ip):
         return False
         
     pattern = r"^([0-9]{1,3}\.){3}[0-9]{1,3}$"
-    # pattern = r"^(0|[1-9]\d?|1\d{2}|2[0-4]\d|25[0-5])\.(0|[1-9]\d?|1\d{2}|2[0-4]\d|25[0-5])\.(0|[1-9]\d?|1\d{2}|2[0-4]\d|25[0-5])\.(0|[1-9]\d?|1\d{2}|2[0-4]\d|25[0-5])$"
     if re.fullmatch(pattern, ip) is None:
         return False
-    
+
+    for teil in ip.split("."):
+        if int(teil) > 255:
+            return False
+        if teil.startswith("0") and len(teil) > 1:
+            return False
     return True
+if __name__ == "__main__":
+    main()

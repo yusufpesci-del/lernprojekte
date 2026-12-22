@@ -1058,14 +1058,23 @@
   re.sub, re.match und re.fullmatch (ganzer Text)
 - Naechstes Mal: Problem Set 7 (re.split und re.findall kommen dort vor)
 ## 22.12.2026
-- CS50P Problem Set 7 angefangen, erste Aufgabe NUMB3RS (IPv4 pruefen)
-- Eigener erster Versuch: ^([0-9]{1,3}\.){3}[0-9]{1,3}$ - prueft nur die
-  Form. Laesst 999 und 001 noch durch
-- Das fertige Muster in numb3rs.py (mit 25[0-5] usw.) kam von der KI,
-  nicht von mir. Noch einmal selbst schreiben
+- CS50P Problem Set 7, erste Aufgabe NUMB3RS (IPv4 pruefen) fertig,
+  2 passed
+- Das Muster ^([0-9]{1,3}\.){3}[0-9]{1,3}$ prueft nur die FORM. 999 und 001
+  kommen damit noch durch. Den Rest macht Python: ip.split("."), jeden Teil
+  mit int() auf hoechstens 255 pruefen
+- Fuehrende Nullen sieht man nur am TEXT: int("001") ist 1, die Nullen sind
+  weg. Also startswith("0") and len(teil) > 1. Die einzelne "0" bleibt erlaubt
+- Ein fertiges Riesenmuster von der KI (25[0-5] usw.) stand zwischendurch
+  drin. Durch meine eigene Fassung ersetzt, dabei mit Lueckengeruesten
+  gearbeitet
 - ModuleNotFoundError: die Datei hiess numb3rs statt numb3rs.py. Ohne die
   Endung findet import sie nicht
-- OFFEN: 1 failed, 1 passed. In test_numb3rs.py steht unter den Tests ein
-  zweites, absichtlich kaputtes validate. Es ueberschreibt das importierte,
-  also wird numb3rs.py gar nicht getestet
-- Naechstes Mal: NUMB3RS fertig machen, danach watch.py
+- Ein zweites validate in der Testdatei ueberschreibt das importierte. Dann
+  testet pytest die falsche Funktion
+- Rot ist nicht gleich rot: der Test blieb erst bei 256.255.255.255 haengen,
+  dann bei 192.168.001.1. Das war Fortschritt, kein Fehler
+- "file or directory not found": Terminal stand in woche7 statt in numb3rs
+- Test 255.255.255.256 ergaenzt: erwischt ein validate, das nur die erste
+  Zahl auf 255 prueft
+- Naechstes Mal: watch.py
